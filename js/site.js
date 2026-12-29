@@ -50,3 +50,24 @@ if (box) {
     if (e.key === 'ArrowLeft') show(current - 1);
   });
 }
+
+// Chart tooltips: hover or focus a bar or point to read its exact value.
+const tips = document.querySelectorAll('.chart [data-tip]');
+if (tips.length) {
+  const tip = document.createElement('div');
+  tip.className = 'tip'; tip.setAttribute('role', 'status');
+  document.body.append(tip);
+  const place = (el, x, y) => {
+    tip.textContent = el.dataset.tip;
+    tip.classList.add('on');
+    const w = tip.offsetWidth;
+    tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, x - w / 2)) + 'px';
+    tip.style.top = (y - tip.offsetHeight - 12) + 'px';
+  };
+  tips.forEach(el => {
+    el.addEventListener('pointermove', e => place(el, e.clientX, e.clientY));
+    el.addEventListener('focus', () => { const b = el.getBoundingClientRect(); place(el, b.x + b.width / 2, b.y + b.height / 2); });
+    el.addEventListener('pointerleave', () => tip.classList.remove('on'));
+    el.addEventListener('blur', () => tip.classList.remove('on'));
+  });
+}
